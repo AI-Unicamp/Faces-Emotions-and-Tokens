@@ -5,8 +5,15 @@ import pickle
 from pathlib import Path
 from tqdm import tqdm
 
-# Import ARKit utilities
-from utils_cosy import load_flame_to_arkit_transform, flame_to_arkit_blendshapes
+# Import ARKit utilities from comparison_table/cosyvoice2_trans/utils.py
+# (loaded by path, since this folder has its own utils.py)
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    "utils_cosy", Path(__file__).resolve().parent.parent / "cosyvoice2_trans" / "utils.py")
+utils_cosy = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(utils_cosy)
+load_flame_to_arkit_transform = utils_cosy.load_flame_to_arkit_transform
+flame_to_arkit_blendshapes = utils_cosy.flame_to_arkit_blendshapes
 
 # Configuration
 INPUT_DIR = "data/beat2/vertices_npy"

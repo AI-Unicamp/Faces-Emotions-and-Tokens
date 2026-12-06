@@ -15,8 +15,13 @@ import colorsys
 
 #~ import argparse
 
-web_prefix= "http://192.168.70.52:8000/tts/"
-file_prefix= "/localdata/httpd/html/tts/"
+# HTTP server that serves the audio files to the robot, and the matching local
+# folder. Set FURHAT_WEB_ROOT / FURHAT_FILE_ROOT to match your own setup.
+import os
+web_root= os.environ.get("FURHAT_WEB_ROOT", "http://localhost:8000")
+file_root= os.environ.get("FURHAT_FILE_ROOT", "/var/www/html")
+web_prefix= web_root + "/tts/"
+file_prefix= file_root + "/tts/"
 
 furhat= None
 #furhat_async= None
@@ -164,8 +169,8 @@ if __name__=="__main__":
       basename=argv.pop(0)
       if basename.endswith(('.wav','.txt')):
         basename=basename[:-4]
-      wav_ref= f"http://192.168.70.52:8000/{where}/{basename}.wav"
-      file_ref= f"/localdata/httpd/html/{where}/{basename}.txt"
+      wav_ref= f"{web_root}/{where}/{basename}.wav"
+      file_ref= f"{file_root}/{where}/{basename}.txt"
       do_send(None, file_ref, wav_ref    )
 
     print("Done")

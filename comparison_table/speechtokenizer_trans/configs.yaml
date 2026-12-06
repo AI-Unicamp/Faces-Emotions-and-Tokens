@@ -29,7 +29,7 @@ training:
   
   # Logging
   checkpoint_dir: 'checkpoints'
-  log_dir: 'logs_speechtokenizer/cben_blendshape_distill'
+  log_dir: 'logs_speechtokenizer'
   save_every: 1
   validate_every: 1
   

@@ -19,9 +19,6 @@ Two emotion sources (selectable via --emotion_source):
 Optional: save the intermediate neutral sequence with --save_neutral for A/B comparison.
 """
 import os
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["TRANSFORMERS_OFFLINE"] = "1"
-
 import sys
 import json
 import argparse
@@ -30,7 +27,11 @@ import librosa
 import torch
 
 
-sys.path.append(os.path.abspath('neutral_sequence'))
+# The neutral lipsync sequence is produced by the CosyVoice 2 + Transformer decoder
+# from comparison_table/cosyvoice2_trans/.
+NEUTRAL_SEQUENCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    '..', 'comparison_table', 'cosyvoice2_trans')
+sys.path.append(NEUTRAL_SEQUENCE_DIR)
 from inference_from_audio import (
     find_config_file,
     load_config,
@@ -49,10 +50,7 @@ sys.path.append(os.path.abspath('../speechbrain'))
 try:
     from model import BlendshapeDecoder
 except Exception:
-    try:
-        from neutral_sequence.model import BlendshapeDecoder
-    except Exception:
-        BlendshapeDecoder = None
+    BlendshapeDecoder = None
 
 # Fallback architecture config, matching the multi-decoder script's defaults.
 # Used only when a checkpoint has no embedded 'model_config' and no YAML.
@@ -580,7 +578,7 @@ Examples:
                       help="Config YAML applied to all models. Auto-detected per "
                            "checkpoint dir if omitted.")
     full.add_argument('--tokenizer', type=str,
-                      default='neutral_sequence/pretrained_models/CosyVoice2-0.5B/speech_tokenizer_v2.onnx',
+                      default='../comparison_table/cosyvoice2_trans/pretrained_models/CosyVoice2-0.5B/speech_tokenizer_v2.onnx',
                       help="CosyVoice2 ONNX tokenizer path.")
     full.add_argument('--token_fps', type=int, default=25,
                       help="Token rate in Hz (default 25 for CosyVoice2).")
@@ -794,27 +792,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-''' 
-
-# Constant emotion with large diarization aggregation
-python add_emotion_v4.py \
-  --audio data/id02_p01_e02_f45.wav \
-  --model neutral_sequence/checkpoints/mouth_jaw_1000ep_4bs_no_overlap/jaw_mouth_model_epoch_999.pth jaw mouth 1.0 \
-  --model neutral_sequence/checkpoints/cben_1000ep_32bs_no_overlap/eye_blink_eye_look_eye_shape_brow_cheek_nose_model_epoch_999.pth eye_blink eye_look eye_shape brow cheek nose 1.0 \
-  --emotion_vectors data/emotion_vectors.json \
-  --output results/emotional_10s/id02_p01_e02_f45_constant.npz \
-  --sed_window 0 \
-  --sed_window_ignore_neutral
-
-
-#Full-face (jaw/mouth + upper-face), audio-based diarization:
-python add_emotion_v4.py \
-  --audio data/id02_p01_e02_f45.wav \
-  --model neutral_sequence/checkpoints/mouth_jaw_1000ep_4bs_no_overlap/jaw_mouth_model_epoch_999.pth jaw mouth 1.0 \
-  --model neutral_sequence/checkpoints/cben_1000ep_32bs_no_overlap/eye_blink_eye_look_eye_shape_brow_cheek_nose_model_epoch_999.pth eye_blink eye_look eye_shape brow cheek nose 1.0 \
-  --emotion_vectors data/emotion_vectors.json \
-  --output results/emotional_10s/id02_p01_e02_f45.npz 
-
-'''
