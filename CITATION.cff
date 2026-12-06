@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Pedro
     family-names: Rodrigues Corrêa
-  - given-names: Dornhofer Paro Costa
-    family-names: Paula
+  - given-names: Paula
+    family-names: Dornhofer Paro Costa
 license: MIT
 repository-code: "https://github.com/AI-Unicamp/Faces-Emotions-and-Tokens"
 keywords:
