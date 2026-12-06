@@ -1,41 +1,46 @@
 #!/bin/bash
-#SBATCH --job-name=cben_1000ep_64bs_no_overlap_l1_pure
-#SBATCH --output=/home/pedro.correa/slurm/cben_1000ep_64bs_no_overlap_l1_pure_%j.out
-#SBATCH --error=/home/pedro.correa/slurm/cben_1000ep_64bs_no_overlap_l1_pure_%j.err
+#SBATCH --job-name=cosyvoice2_trans_training
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
 #SBATCH --ntasks=1
 #SBATCH --time=23:00:00
 #SBATCH --mem=24G
 #SBATCH --gres=gpu:1
 #SBATCH --partition=l40s
 #SBATCH --cpus-per-task=20
-#SBATCH --mail-type=BEGIN,END,FAIL
+#
+# SLURM resources (partition, time, memory) reflect the cluster used in the
+# dissertation; adapt them to your own cluster.
+#
+# Submit from this folder:  mkdir -p logs && sbatch run_training.sh
+# or run it directly:       bash run_training.sh
 
-source ~/miniconda3/bin/activate
+set -e
+eval "$(conda shell.bash hook)"
 conda activate cosyvoice
+cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}"
 
-cd /home/pedro.correa/GIPSA_internship/cosyvoice2_decode_v3/modular
+# Data locations (see the README, section "Data")
+DATA=${DATA:-../data}
+BEAT2=${BEAT2:-$DATA/BEAT2/beat_english_v2.0.0}
 
-# python main.py
+MJ="jaw mouth"
+CBEN="eye_blink eye_look eye_shape brow cheek nose"
+TOKENS=$DATA/beat2/cosyvoice2_tokens
 
-# python inference.py \
-#     --checkpoint checkpoints/test_7_checkpoint_epoch_999.pth \
-#     --tokens ../wayne/wayne_tokens/utt2speech_token_test.pt \
-#     --output results/test_wayne7_1000.npz \
-#     --target_fps 30 \
-#     --device cuda
+# Region-specialized decoders (used in the encoder comparison table)
+python main.py --config configs.yaml --mask_categories $MJ \
+    --train_tokens $TOKENS/utt2speech_token_train.pt --val_tokens $TOKENS/utt2speech_token_val.pt \
+    --beat2_dir $BEAT2/smplxflame_30 --batch_size 4 --num_epochs 1000 \
+    --checkpoint_dir checkpoints/mouth_jaw_1000ep_4bs_no_overlap
 
-# Train mouth/jaw model
-python main.py --config configs.yaml \
-    --mask_categories jaw mouth \
-    --checkpoint_dir checkpoints/env_test
+python main.py --config configs.yaml --mask_categories $CBEN \
+    --train_tokens $TOKENS/utt2speech_token_train.pt --val_tokens $TOKENS/utt2speech_token_val.pt \
+    --beat2_dir $BEAT2/smplxflame_30 --batch_size 32 --num_epochs 1000 \
+    --checkpoint_dir checkpoints/cben_1000ep_32bs_no_overlap
 
-
-# Train /cheek/brow/eyes/nose
-python main.py --config configs.yaml \
-    --mask_categories eye_blink eye_look eye_shape brow cheek nose \
-    --checkpoint_dir checkpoints/cben_1000ep_64bs_no_overlap_l1_pure
-
-# # Train all regions
-# python main.py --config configs.yaml \
-#     --mask_categories all \
-#     --checkpoint_dir checkpoints/all_1000ep_32bs_no_overlap
+# Single full-face decoder (region-specialized vs. full-face comparison)
+python main.py --config configs.yaml --mask_categories all \
+    --train_tokens $TOKENS/utt2speech_token_train.pt --val_tokens $TOKENS/utt2speech_token_val.pt \
+    --beat2_dir $BEAT2/smplxflame_30 --batch_size 32 --num_epochs 1000 \
+    --checkpoint_dir checkpoints/all_1000ep_32bs_no_overlap
