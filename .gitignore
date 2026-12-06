@@ -1,13 +1,35 @@
 __pycache__/
 *.pyc
 .env
+.DS_Store
+
+# Model weights
 *.pt
 *.pth
 *.ckpt
+pretrained_models/
+
+# Data and generated outputs
 *.npy
-*.wav
 *.npz
-*.npy
-outputs/
-checkpoints/
+*.wav
 data/
+outputs/
+results/
+checkpoints/
+save/
+extracted_tokens/
+hubert_features/
+
+# Logs
+logs/
+logs_*/
+*.out
+*.err
+
+# Third-party repositories cloned locally (see README)
+third_party/
+speechbrain/
+
+# Exception: ARKit-to-FLAME transform used by all scripts (see README)
+!comparison_table/arkit_to_flame.npy
