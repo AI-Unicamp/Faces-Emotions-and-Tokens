@@ -198,10 +198,10 @@ def plot_cm(cm, labels, display_labels, title, filepath, figsize=(10, 8),
     
     cbar = ax.collections[0].colorbar
     if cbar is not None:
-        # Tamanho dos NÚMEROS na barra:
+        # Size of the colorbar tick NUMBERS:
         cbar.ax.tick_params(labelsize=16)
         
-        # Tamanho e estilo do TEXTO/RÓTULO "Count" da barra (opcional):
+        # Size and style of the colorbar "Count" LABEL (optional):
         cbar.ax.yaxis.label.set_size(16)
         cbar.ax.yaxis.label.set_weight("bold")
 
@@ -213,11 +213,6 @@ def plot_cm(cm, labels, display_labels, title, filepath, figsize=(10, 8),
 
     ax.set_xlabel("Response", fontsize=18, fontweight="bold")
     ax.set_ylabel("Actual", fontsize=18, fontweight="bold")
-    # ax.set_title(
-    #     f"{title}  (accuracy: {accuracy:.1f}%, n={total})",
-    #     fontsize=13, fontweight="bold", pad=16,
-    # )
-    # tick_size = 10 if n <= 6 else 8 if n <= 12 else 7
     tick_size = 16
     rotation = 0 if n <= 6 else 45
     ha = "center" if n <= 6 else "right"

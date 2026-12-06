@@ -912,18 +912,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-
-python general_analysis_v4.py \
-    --tokens_file ../tts_pipeline/results_10s_chunks/beat2_test_synth/utt2speech_token_synth.pt \
-    --beat2_dir ../BEAT2/beat_english_v2.0.0\
-    --arkit_transform arkit_to_flame.npy \
-    --token_fps 25 \
-    --k_values 32 \
-    --context_windows 0 \
-    --split test \
-    --output_dir results/full_ttsf_pipeline_test_set
-
-'''

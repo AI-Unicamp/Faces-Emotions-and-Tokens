@@ -180,13 +180,3 @@ if __name__ == "__main__":
             out = f"{args.output_dir}/{stem}_noise_{snr}dB.wav"
             add_noise_to_wav(args.input, out, snr_db=snr)
             print(f"  {snr} dB SNR: {out}")
-
-
-
-'''
-
-python add_noise.py --input data/perceptual_test_4/george_ada.wav --output_dir data/perceptual_test_4/george_ada_noise_3 --snr -6 -13
-
-python add_noise.py --input stimuli/ahba_clean.wav --output_dir stimuli/noisy/
-
-'''

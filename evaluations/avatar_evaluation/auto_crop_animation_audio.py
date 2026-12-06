@@ -233,15 +233,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-'''
-
-python auto_crop_animation_audio.py \
-    --animation data/all_U_U_sanity.npz \
-    --audio     data/all_U_U_sanity.wav \
-    --timestamps data/U_U_timestamps.csv \
-    --out_dir   results/U_U_samples \
-    --lead_ms 500 --gap_ms 400 --tail_ms 500 --ease_ms 200
-    
-'''

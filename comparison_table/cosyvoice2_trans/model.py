@@ -288,19 +288,10 @@ class BlendshapeEncoderDecoder(nn.Module):
             if p.dim() > 1:
                 nn.init.xavier_uniform_(p)
 
-    # def _init_weights(self):
-    #     """Initialize weights"""
-    #     initrange = 0.1
-    #     self.token_embedding.weight.data.uniform_(-initrange, initrange)
         
     #     # Initialize frame queries with orthogonal initialization
     #     nn.init.orthogonal_(self.frame_queries.weight)  # ← MUCH BETTER!
         
-    #     for p in self.output_proj.parameters():
-    #         if p.dim() > 1:
-    #             nn.init.xavier_uniform_(p)
-    #         elif p.dim() == 1:
-    #             nn.init.zeros_(p)
     
     def forward(self, speech_tokens, target_length=None, token_lengths=None):
         """

@@ -546,18 +546,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-
-python evaluate4_fine.py \
-    --pred_path ../results_10s_chunks/beat2_test_synth/blendshapes \
-    --gt_path ../../BEAT2/beat_english_v2.0.0/smplxflame_30 \
-    --pred_ext .npz \
-    --gt_format flame \
-    --flame_transform ../arkit_to_flame.npy \
-    --split_csv ../../BEAT2/beat_english_v2.0.0/train_test_split.csv \
-    --split test \
-    --output_dir results_10s_chunks/beat2_test_synth/metrics
-
-'''

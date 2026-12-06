@@ -1,40 +1,6 @@
-'''import torchaudio
-import torch
-from speechtokenizer import SpeechTokenizer
-
-config_path = 'SpeechTokenizer/config/spt_base_cfg.json'
-ckpt_path = 'pretrained_models/SpeechTokenizer.pt'
-model = SpeechTokenizer.load_from_checkpoint(config_path, ckpt_path)
-model.eval()
-
-# Load and pre-process speech waveform
-wav, sr = torchaudio.load('chunk_0_audio.wav')
-
-# monophonic checking
-if wav.shape[0] > 1:
-    wav = wav[:1,:]
-
-if sr != model.sample_rate:
-    wav = torchaudio.functional.resample(wav, sr, model.sample_rate)
-
-wav = wav.unsqueeze(0)
-
-# Extract discrete codes from SpeechTokenizer
-with torch.no_grad():
-    codes = model.encode(wav) # codes: (n_q, B, T)
-
-RVQ_1 = codes[:1, :, :] # Contain content info, can be considered as semantic tokens
-RVQ_supplement = codes[1:, :, :] # Contain timbre info, complete info lost by the first quantizer
-concat = torch.cat([RVQ_1, RVQ_supplement])
-
-print(f'RVQ1 shape:{RVQ_1.shape}, RVQ_sup shape:{RVQ_supplement.shape}')
-print(f'All layers: {torch.cat([RVQ_1, RVQ_supplement]).shape}')'''
 
 
 #!/usr/bin/env python3
-"""
-Extract SpeechTokenizer tokens from BEAT2 audio files with train/val/test splits
-"""
 import torch
 import torchaudio
 import sys

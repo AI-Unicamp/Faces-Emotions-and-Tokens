@@ -253,13 +253,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-
-python combine_regions_batch.py \
-    --dir1 result_BEAT2_region_specific/cben \
-    --dir2 result_BEAT2_region_specific/mouth_jaw \
-    --output_dir result_BEAT2_region_specific/combined
-
-'''

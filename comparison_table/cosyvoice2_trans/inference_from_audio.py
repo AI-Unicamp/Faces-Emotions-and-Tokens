@@ -465,12 +465,3 @@ Examples:
         if not args.audio and not args.tokens:
             parser.error("Provide either --audio or --tokens")
         run_inference(args)
-
-
-'''
-python inference_from_audio.py \
-    --audio ref_audios/three_emotions.wav \
-    --checkpoint checkpoints/mouth_jaw_1000ep_4bs_no_overlap/jaw_mouth_model_epoch_999.pth \
-    --output results/three_emotions.npz
-
-'''

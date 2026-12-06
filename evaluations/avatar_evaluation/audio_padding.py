@@ -109,10 +109,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-'''
-
-python audio_padding.py --in_dir new_approach/results/ --out_dir new_approach/results/ --lead_ms --tail_ms --no_trim
-
-'''

@@ -84,29 +84,6 @@ def compute_temporal_consistency(seq):
 # DATA LOADING UTILITIES
 # =============================================================================
 
-'''def load_blendshapes_from_npz(npz_path, is_prediction=True):
-    npz_path = Path(npz_path)
-    
-    # Handle .npy files directly
-    if npz_path.suffix == '.npy':
-        return np.load(npz_path)
-        
-    data = np.load(npz_path, allow_pickle=True)
-    
-    if isinstance(data, np.ndarray):
-        return data
-    
-    if is_prediction:
-        possible_keys = ['arkit_blendshapes', 'blendshapes', 'pred_blendshapes', 'data']
-        for key in possible_keys:
-            if key in data:
-                return data[key]
-        # Fallback to first array
-        arrays = [data[k] for k in data.files if isinstance(data[k], np.ndarray) and data[k].ndim == 2]
-        if arrays: return arrays[0]
-        raise KeyError(f"Could not find blendshapes in {npz_path}")
-    else:
-        return data'''
 
 def load_blendshapes_from_npz(npz_path, is_prediction=True):
     npz_path = Path(npz_path)
@@ -149,36 +126,6 @@ def load_blendshapes_from_npz(npz_path, is_prediction=True):
         # Fallback
         else:
             return data
-
-
-'''def extract_flame_facial_params(flame_data):
-    # Handle NPZ file object
-    if isinstance(flame_data, np.lib.npyio.NpzFile):
-        if 'expressions' in flame_data.files and 'poses' in flame_data.files:
-            expressions = flame_data['expressions']
-            poses = flame_data['poses']
-            # BEAT usually has jaw at 66:69 in poses
-            jaw = poses[:, 66:69] if poses.shape[-1] >= 69 else poses[:, 6:9]
-            return np.concatenate([expressions, jaw], axis=-1)
-        elif 'expression' in flame_data.files and 'pose' in flame_data.files:
-            expression = flame_data['expression']
-            pose = flame_data['pose']
-            jaw = pose[:, 66:69] if pose.shape[-1] >= 69 else pose[:, 6:9]
-            return np.concatenate([expression, jaw], axis=-1)
-            
-    # Handle Dictionary
-    elif isinstance(flame_data, dict):
-        if 'expressions' in flame_data and 'poses' in flame_data:
-            jaw = flame_data['poses'][:, 66:69]
-            return np.concatenate([flame_data['expressions'], jaw], axis=-1)
-            
-    # Handle Combined Array (fallback)
-    if isinstance(flame_data, np.ndarray) or (hasattr(flame_data, 'files') and 'params' in flame_data):
-        arr = flame_data if isinstance(flame_data, np.ndarray) else flame_data['params']
-        if arr.shape[-1] >= 300:
-            return np.concatenate([arr[:, :100], arr[:, 156:159]], axis=-1) 
-            
-    raise ValueError("Could not extract FLAME parameters")'''
 
 
 def extract_flame_facial_params(flame_data):
@@ -518,12 +465,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
-
-'''
-
- python evaluate4.py \
-    --pred_path ../results/test_set_results_100ep_GRU_CV2_combined/ \
-    --pred_ext .npy
-
-'''

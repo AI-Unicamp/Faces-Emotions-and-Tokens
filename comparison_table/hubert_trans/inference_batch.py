@@ -427,25 +427,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     run_batch_inference(args)
-
-
-'''
-Usage examples:
-
-# With split CSV filtering (recommended for BEAT2)
-python inference_batch.py \
-    --checkpoint checkpoints/cben_1000ep_8bs_no_overlap_hubert_encode/eye_blink_eye_look_eye_shape_brow_cheek_nose_model_epoch_499.pth \
-    --audio_dir ../../BEAT2/beat_english_v2.0.0/wave16k \
-    --split_csv ../../BEAT2/beat_english_v2.0.0/train_test_split.csv \
-    --split test \
-    --output_dir results/test_predictions_cben_500ep
-
-
-
-python inference_batch.py \
-    --checkpoint checkpoints/all_1000ep_8bs_no_overlap_hubert_encode/all_model_epoch_499.pth \
-    --audio_dir ../../BEAT2/beat_english_v2.0.0/wave16k \
-    --split_csv ../../BEAT2/beat_english_v2.0.0/train_test_split.csv \
-    --split test \
-    --output_dir results/test_predictions_all_500ep_8bs
-'''

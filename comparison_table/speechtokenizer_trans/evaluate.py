@@ -306,10 +306,6 @@ def main():
                 gt_raw = load_blendshapes_from_npz(gt_f, is_prediction=False)
                 gt_facial = extract_flame_facial_params(gt_raw)
                 gt_seq_full = convert_flame_to_arkit(gt_facial, flame_transform)
-                # print(f"GT raw shape: {gt_facial.shape}")
-                # print(f"GT raw range: [{gt_facial.min():.4f}, {gt_facial.max():.4f}]")
-                # print(f"GT after transform shape: {gt_seq_full.shape}")
-                # print(f"GT after transform range: [{gt_seq_full.min():.4f}, {gt_seq_full.max():.4f}]")
             else:
                 gt_seq_full = load_blendshapes_from_npz(gt_f, is_prediction=True)
 
