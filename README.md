@@ -34,7 +34,7 @@ animation on ARKit blendshapes. This repository contains the scripts used to:
 | `avtts/` | Text-to-speech + facial animation with CosyVoice 2 | `cosyvoice` |
 | `emotion_insert/` | Emotion insertion driven by speech emotion diarization | `cosyvoice_percep` |
 | `evaluations/avatar_evaluation/` | Stimulus preparation and web platform for the avatar perceptual test | `cosyvoice_percep` |
-| `evaluations/furhat_evaluation/` | Stimulus preparation and web platform for the Furhat intelligibility test | `cosyvoice_furhat` |
+| `evaluations/furhat_evaluation/` | Stimulus preparation and web platform for the Furhat intelligibility test | `furhat` (Windows) |
 | `environments/` | Conda environment files | |
 
 Most folders contain a `run_*.sh` script with the exact commands. They are SLURM batch scripts, but can
@@ -54,7 +54,8 @@ conda env create -f environments/speechtokenizer.yml
 conda env create -f environments/wavtokenizer.yml
 ```
 
-<!-- TODO: add environments/cosyvoice_furhat.yml (the current export came out empty). -->
+The Furhat evaluation ran on a Windows machine connected to the robot; its environment is
+`environments/furhat.yml` (`conda env create -f environments/furhat.yml`, on Windows).
 
 The speech tokenizers and some tools are not distributed here and must be obtained separately
 (see also `THIRD_PARTY_NOTICES.md`):
@@ -71,10 +72,11 @@ The speech tokenizers and some tools are not distributed here and must be obtain
 
 All models are trained and evaluated on the English subset of
 [BEAT2](https://pantomatrix.github.io/EMAGE/) (`beat_english_v2.0.0`), with its official train/test split.
-The ground-truth FLAME expression parameters are mapped to the 51 ARKit blendshapes with the linear
-transform `comparison_table/arkit_to_flame.npy`.
+The ground-truth FLAME parameters (100 expression + 3 jaw) are mapped to the 51 ARKit blendshapes with
+the pseudo-inverse of the linear ARKit-to-FLAME mapping stored in `comparison_table/arkit_to_flame.npy`
+(51 x 103).
 
-<!-- TODO: add comparison_table/arkit_to_flame.npy to the repository and describe how it was obtained. -->
+<!-- TODO: describe how arkit_to_flame.npy (51 x 103) was obtained. -->
 
 The scripts assume the following layout (override it with the `DATA` and `BEAT2` environment variables):
 
@@ -196,7 +198,9 @@ python add_emotion.py --audio speech.wav \
 Add `--sed_window 0 --sed_window_ignore_neutral` to apply a single constant emotion instead of a
 time-varying one, as in the constant-emotion condition of the perceptual test.
 
-<!-- TODO: add emotion_vectors.json (the FACS-based emotion blendshape vectors). -->
+The emotion vectors are defined in `emotion_insert/emotion_vectors.json`: for each emotion detected by
+SpeechBrain (happy, sad, angry), the activation of the ARKit blendshapes corresponding to its FACS action
+units.
 
 ## Perceptual evaluations
 
