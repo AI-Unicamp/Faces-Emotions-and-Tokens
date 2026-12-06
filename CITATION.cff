@@ -5,8 +5,6 @@ type: software
 authors:
   - given-names: Pedro
     family-names: Rodrigues Corrêa
-  - given-names: Paula
-    family-names: Dornhofer Paro Costa
 license: MIT
 repository-code: "https://github.com/AI-Unicamp/Faces-Emotions-and-Tokens"
 keywords:
@@ -19,8 +17,10 @@ preferred-citation:
   thesis-type: "Master's dissertation"
   title: "Token-Based Speech-Driven 3D Expressive Facial Animation"
   authors:
-    - given-names: Pedro Rodrigues
-      family-names: Corrêa
+    - given-names: Pedro
+      family-names: Rodrigues Corrêa
+    - given-names: Paula
+      family-names: Dornhofer Paro Costa
   year: 2026
   institution:
     name: "Universidade Estadual de Campinas (UNICAMP), Faculdade de Engenharia Elétrica e de Computação"
