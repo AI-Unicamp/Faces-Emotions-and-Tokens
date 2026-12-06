@@ -29,6 +29,7 @@ animation on ARKit blendshapes. This repository contains the scripts used to:
 | `comparison_table/wavtokenizer_gru/` | WavTokenizer tokens + GRU decoder | `wavtokenizer` |
 | `comparison_table/hubert_trans/` | HuBERT features + Transformer decoder | `cosyvoice_hubert` |
 | `comparison_table/hubert_gru_FaceDiffuser/` | HuBERT features + GRU decoder (FaceDiffuser baseline) | `face_diffuser` |
+| `comparison_table/data_preparation/` | BEAT2 preprocessing for the GRU decoders | `face_diffuser` |
 | `comparison_table/metrics/` | Objective metrics, paired t-tests and bilabial closure score (BCS) | `cosyvoice` |
 | `probing/` | Probing of the articulatory information in tokens and HuBERT features | `cosyvoice` |
 | `avtts/` | Text-to-speech + facial animation with CosyVoice 2 | `cosyvoice` |
@@ -90,19 +91,27 @@ comparison_table/
     │   ├── textgrid/                   # word alignments
     │   └── train_test_split.csv
     └── beat2/                          # derived data
-        ├── wav/                        # BEAT2 audio (copy of wave16k), used by the GRU decoders
-        ├── vertices_npy_arkit/         # ARKit targets for the GRU decoders
+        ├── wav/                        # 10 s audio chunks (GRU decoders)
+        ├── vertices_npy/               # 10 s FLAME chunks
+        ├── vertices_npy_arkit/         # 10 s ARKit chunks (GRU decoder targets)
         ├── train_test_split.csv        # copy of the BEAT2 split
-        ├── templates.pkl               # copy of hubert_gru_FaceDiffuser/templates.pkl
+        ├── templates.pkl               # neutral template
         ├── cosyvoice2_tokens/          # utt2speech_token_{train,val,test,all}.pt
         ├── speechtokenizer_tokens/     # {train,val,test}_utt2speech_token.pt
         └── wavtokenizer_tokens/        # {train,val,test}_utt2speech_token.pt
 ```
 
-The ARKit targets for the GRU decoders are produced from FLAME `.npy` files in `data/beat2/vertices_npy/`
-by running `python hubert_gru_FaceDiffuser/convert_to_arkit.py` from `comparison_table/`.
+The GRU decoders are trained on 10 s chunks of BEAT2. From `comparison_table/`:
 
-<!-- TODO: document how data/beat2/vertices_npy/ is created from BEAT2. -->
+```bash
+# 10 s chunks of FLAME parameters and audio, named {split}_{utterance}_{chunk},
+# plus the neutral template
+python data_preparation/beat2_split.py --beat2_dir data/BEAT2/beat_english_v2.0.0 --output_dir data/beat2
+cp data/BEAT2/beat_english_v2.0.0/train_test_split.csv data/beat2/
+
+# FLAME -> ARKit targets
+python data_preparation/convert_to_arkit.py
+```
 
 ### Token extraction
 

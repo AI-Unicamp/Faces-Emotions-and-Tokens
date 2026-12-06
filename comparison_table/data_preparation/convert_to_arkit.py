@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Convert FLAME NPY files to ARKit"""
+"""Convert FLAME NPY files to ARKit
+
+Converts the FLAME chunks written by beat2_split.py (data/beat2/vertices_npy) to the
+51 ARKit blendshapes (data/beat2/vertices_npy_arkit). Run from comparison_table/:
+    python data_preparation/convert_to_arkit.py
+"""
 import numpy as np
 import pickle
 from pathlib import Path
