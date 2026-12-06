@@ -3,8 +3,10 @@ message: "If you use this code, please cite the dissertation below."
 title: "Faces, Emotions and Tokens"
 type: software
 authors:
-  - given-names: Pedro Rodrigues
-    family-names: Corrêa
+  - given-names: Pedro
+    family-names: Rodrigues Corrêa
+  - given-names: Dornhofer Paro Costa
+    family-names: Paula
 license: MIT
 repository-code: "https://github.com/AI-Unicamp/Faces-Emotions-and-Tokens"
 keywords:
