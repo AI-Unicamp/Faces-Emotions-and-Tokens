@@ -72,20 +72,7 @@ def cosyvoice3_example():
     """ CosyVoice3 Usage, check https://funaudiollm.github.io/cosyvoice3/ for more details
     """
     cosyvoice = AutoModel(model_dir='pretrained_models/Fun-CosyVoice3-0.5B')
-    # # zero_shot usage
-    # for i, j in enumerate(cosyvoice.inference_zero_shot('I said, aba, I said, apa, I said, asha, I said, ama, I said, ata, I said, assa.', 'You are a helpful assistant.<|endofprompt|>The first thing I like to do on weekends is relaxing, and I will go shopping if I am not that tired.',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('wayne_synth2.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
 
-    # # fine grained control, for supported control, check cosyvoice/tokenizer/tokenizer.py#L280
-    # for i, j in enumerate(cosyvoice.inference_cross_lingual('You are a helpful assistant.<|endofprompt|>I said, aba, [SAD]I said, apa, [breath]I said, asha, I said, ama, I said, ata, I said, assa.',
-    #                                                         './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('instruct_wayne_emotion2.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # # fine grained control, for supported control, check cosyvoice/tokenizer/tokenizer.py#L280
-    # for i, j in enumerate(cosyvoice.inference_cross_lingual('You are a helpful assistant.<|endofprompt|>I said aba. I said aca. I said acha. I said aga. I said ata. I said assa.',
-    #                                                         './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('sanity_br.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
 
     # instruct usage, for supported control, check cosyvoice/utils/common.py#L28
 
@@ -93,44 +80,6 @@ def cosyvoice3_example():
     for i, j in enumerate(cosyvoice.inference_instruct2('I said aza, I said, ava, I said, atah, I said, assa, I said, apa, I said, ajah, I said, aga, I said, afa, I said, ada, I said, asha, I said, akah, I said, aba.', 'You are a helpful assistant. Please, say this sentence very slowly.<|endofprompt|>',
                                                         './asset/wayne_ref.wav', stream=False)):
         torchaudio.save('results/A_A_samples_v3.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('I said izi, I said, ivi, I said, iti, I said, issi, I said, ipi, I said, ijih, I said, igui, I said, ifi, I said, idi, I said, ishi, I said, iki, I said, ibi.', 'You are a helpful assistant. Please, say this sentence very slowly.<|endofprompt|>',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('results/I_I_samples.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('I said ozo, I said, ovo, I said, oto, I said, osso, I said, opo, I said, ojoh, I said, ogo, I said, ofo, I said, odo, I said, osho, I said, oko, I said, obo.', 'You are a helpful assistant. Please, say this sentence very slowly.<|endofprompt|>',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('results/O_O_samples.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('I said uzu, I said, uvu, I said, utu, I said, ussu, I said, upu, I said, ujuh, I said, ugu, I said, ufu, I said, udu, I said, ushu, I said, uku, I said, ubu.', 'You are a helpful assistant. Please, say this sentence very slowly.<|endofprompt|>',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('results/U_U_samples.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('Eu disse uzu, Eu disse, uvu, Eu disse, utu, Eu disse, ussu, Eu disse, upu, Eu disse, ujuh, Eu disse, ugu, Eu disse, ufu, Eu disse, udu, Eu disse, ushu, Eu disse, uku,Eu disse, ubu.', 'You are a helpful assistant. Please, say this sentence very slowly.<|endofprompt|>',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('results/U_U_samples_pt.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('I am so happy we finally adopted a puppy! I am really angry about what just happened. It was a sad moment when we said goodbye.', 'You are a helpful assistant. Please, say this sentence in an very happy tone.<|endofprompt|>',
-    #                                                     './asset/wayne_ref.wav', stream=False)):
-    #     torchaudio.save('results/sanity_emo.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-
-
-
-    # for i, j in enumerate(cosyvoice.inference_instruct2('收到好友从远方寄来的生日礼物，那份意外的惊喜与深深的祝福让我心中充满了甜蜜的快乐，笑容如花儿般绽放。', 'You are a helpful assistant. 请用尽可能快地语速说一句话。<|endofprompt|>',
-    #                                                     './asset/zero_shot_prompt.wav', stream=False)):
-    #     torchaudio.save('instruct_{}.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # # hotfix usage
-    # for i, j in enumerate(cosyvoice.inference_zero_shot('高管也通过电话、短信、微信等方式对报道[j][ǐ]予好评。', 'You are a helpful assistant.<|endofprompt|>希望你以后能够做的比我还好呦。',
-    #                                                     './asset/zero_shot_prompt.wav', stream=False)):
-    #     torchaudio.save('hotfix_{}.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
-
-    # # NOTE for Japanese usage, you must translate it to katakana.
-    # # 歴史的世界においては、過去は単に過ぎ去ったものではない、プラトンのいう如く非有が有である。 -> レキシ テキ セカイ ニ オイ テ ワ、カコ ワ タンニ スギサッ タ モノ デ ワ ナイ、プラトン ノ イウ ゴトク ヒ ユー ガ ユー デ アル。
-    # for i, j in enumerate(cosyvoice.inference_cross_lingual('You are a helpful assistant.<|endofprompt|>レキシ テキ セカイ ニ オイ テ ワ、カコ ワ タンニ スギサッ タ モノ デ ワ ナイ、プラトン ノ イウ ゴトク ヒ ユー ガ ユー デ アル。',
-    #                                                         './asset/zero_shot_prompt.wav', stream=False)):
-    #     torchaudio.save('japanese_{}.wav'.format(i), j['tts_speech'], cosyvoice.sample_rate)
 
 
 def main():

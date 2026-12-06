@@ -183,79 +183,6 @@ def save_config(config, path):
     logging.info(f"Saved training config to {path}")
 
 
-'''def main(args):
-    """Main training function"""
-    
-    # Load config
-    if args.config:
-        logging.info(f"Loading config from {args.config}")
-        config = load_config(args.config)
-    else:
-        logging.error("Config file required! Use --config path/to/config.yaml")
-        return
-    
-    # List presets and exit if requested
-    if args.list_presets:
-        list_mask_presets(config)
-        return
-    
-    # Create training configuration
-    train_config = create_training_config(config, args)
-    
-    # Create checkpoint directory
-    checkpoint_dir = Path(train_config['checkpoint_dir'])
-    checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    
-    # Save effective config
-    config_save_path = checkpoint_dir / 'training_config2.yaml'
-    save_config(train_config, config_save_path)
-    
-    # Print configuration
-    logging.info("="*70)
-    logging.info("Training Configuration:")
-    logging.info("="*70)
-    for key, value in train_config.items():
-        if key == 'mask_categories':
-            logging.info(f"  {key}: {value}")
-            # Count active blendshapes
-            from utils import get_arkit_mask
-            mask = get_arkit_mask(value)
-            logging.info(f"    → Active blendshapes: {mask.sum()}/51")
-        else:
-            logging.info(f"  {key}: {value}")
-    logging.info("="*70)
-    
-    # Check GPU
-    if torch.cuda.is_available():
-        logging.info(f"GPU available: {torch.cuda.get_device_name(0)}")
-        logging.info(f"GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.2f} GB")
-    else:
-        logging.warning("No GPU available, using CPU")
-    
-    # Create trainer
-    logging.info("Creating trainer...")
-    # ADDED TO USE MULTI STEPS TRAINING
-    config['resume'] = True
-    config['resume_from'] = 'all_model_epoch_199.pth'
-
-    trainer = create_trainer(config)
-    trainer.train(num_epochs=config['num_epochs'])  # num_epochs deve ser > 200
-    
-    # Load checkpoint if resuming
-    if args.resume:
-        logging.info(f"Resuming from checkpoint: {args.resume}")
-        trainer.load_checkpoint(args.resume)
-    
-    # Train
-    logging.info("Starting training...")
-    trainer.train(
-        num_epochs=train_config['num_epochs'],
-        save_every=train_config['save_every'],
-        validate_every=train_config['validate_every']
-    )
-    
-    logging.info("Training finished!")'''
-
 def main(args):
     """Main training function"""
     
@@ -272,7 +199,7 @@ def main(args):
         list_mask_presets(config)
         return
     
-    # Create training configuration (flat dict, o que create_trainer espera)
+    # Create training configuration (flat dict, as expected by create_trainer)
     train_config = create_training_config(config, args)
     
     # Create checkpoint directory
@@ -309,13 +236,13 @@ def main(args):
         train_config['resume'] = True
         train_config['resume_from'] = args.resume
     else:
-        train_config['resume'] = train_config.get('resume', True)  # default: tenta retomar do 'latest'
+        train_config['resume'] = train_config.get('resume', True)  # default: try to resume from 'latest'
     
-    # Create trainer (única criação, já retoma o checkpoint se resume=True)
+    # Create trainer (single instantiation; resumes from checkpoint if resume=True)
     logging.info("Creating trainer...")
     trainer = create_trainer(train_config)
     
-    # Train (única chamada)
+    # Train (single call)
     logging.info("Starting training...")
     trainer.train(
         num_epochs=train_config['num_epochs'],
@@ -381,15 +308,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     main(args)
-
-
-'''
-
-python main.py \
-    --config configs.yaml \
-    --resume all_1000ep_8bs_no_overlap_hubert_encode/all_model_epoch_199.pth \
-    --num_epochs 400 \
-    --checkpoint_dir checkpoints \
-    --checkpoint_prefix all_model
-
-'''

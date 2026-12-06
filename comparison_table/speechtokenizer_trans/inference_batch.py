@@ -147,11 +147,3 @@ if __name__ == "__main__":
                         default='cuda' if torch.cuda.is_available() else 'cpu')
     args = parser.parse_args()
     run_batch_inference(args)
-
-
-'''
-python inference_batch.py \
-    --token_path ../speechtokenizer_tokens/avhubert_768D_proj_RVQ8/test_utt2speech_token.pt \
-    --checkpoint checkpoints/mj_32bs_avhubert/jaw_mouth_model_epoch_999.pth \
-    --output_dir ../results/test_set_results_mj_avhubert
-'''

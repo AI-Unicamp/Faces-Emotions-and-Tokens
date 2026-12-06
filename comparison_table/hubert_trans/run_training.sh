@@ -1,55 +1,43 @@
 #!/bin/bash
-#SBATCH --job-name=all_1000ep_hubert_trans
-#SBATCH --output=/home/pedro.correa/slurm/all_1000ep_hubert_trans_%j.out
-#SBATCH --error=/home/pedro.correa/slurm/all_1000ep_hubert_trans_%j.err
+#SBATCH --job-name=hubert_trans_training
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
 #SBATCH --ntasks=1
 #SBATCH --time=2-00:00:00
 #SBATCH --mem=24G
 #SBATCH --gres=gpu:1
 #SBATCH --partition=l40s
 #SBATCH --cpus-per-task=20
-#SBATCH --mail-type=BEGIN,END,FAIL
+#
+# SLURM resources (partition, time, memory) reflect the cluster used in the
+# dissertation; adapt them to your own cluster.
+#
+# Submit from this folder:  mkdir -p logs && sbatch run_training.sh
+# or run it directly:       bash run_training.sh
 
-source ~/miniconda3/bin/activate
+set -e
+eval "$(conda shell.bash hook)"
 conda activate cosyvoice_hubert
+cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}"
 
-cd /home/pedro.correa/GIPSA_internship/cosyvoice2_decode_v3/modular_hubert
+# Data locations (see the README, section "Data")
+DATA=${DATA:-../data}
+BEAT2=${BEAT2:-$DATA/BEAT2/beat_english_v2.0.0}
 
-# python main.py
+MJ="jaw mouth"
+CBEN="eye_blink eye_look eye_shape brow cheek nose"
 
-# python inference.py \
-#     --checkpoint checkpoints/test_7_checkpoint_epoch_999.pth \
-#     --tokens ../wayne/wayne_tokens/utt2speech_token_test.pt \
-#     --output results/test_wayne7_1000.npz \
-#     --target_fps 30 \
-#     --device cuda
+python main.py --config configs.yaml --mask_categories $MJ \
+    --audio_dir $BEAT2/wave16k --split_csv $BEAT2/train_test_split.csv --beat2_dir $BEAT2/smplxflame_30 \
+    --batch_size 4 --num_epochs 500 \
+    --checkpoint_dir checkpoints/mouth_jaw_500ep_4bs_no_overlap_hubert_encode
 
-# # Train mouth/jaw model
-# python main.py --config configs.yaml \
-#     --resume mouth_jaw_1000ep_4bs_no_overlap_hubert_encode/jaw_mouth_model_epoch_499.pth \
-#     --mask_categories jaw mouth \
-#     --checkpoint_dir checkpoints \
-#     --num_epochs 1000 \
-#     --checkpoint_prefix jaw_mouth_model
+python main.py --config configs.yaml --mask_categories $CBEN \
+    --audio_dir $BEAT2/wave16k --split_csv $BEAT2/train_test_split.csv --beat2_dir $BEAT2/smplxflame_30 \
+    --batch_size 8 --num_epochs 500 \
+    --checkpoint_dir checkpoints/cben_500ep_8bs_no_overlap_hubert_encode
 
-# # Train /cheek/brow/eyes/nose
-# python main.py --config configs.yaml \
-#     --resume cben_1000ep_8bs_no_overlap_hubert_encode/eye_blink_eye_look_eye_shape_brow_cheek_nose_model_epoch_499.pth \
-#     --mask_categories eye_blink eye_look eye_shape brow cheek nose \
-#     --checkpoint_dir checkpoints \
-#     --num_epochs 1000 \
-#     --checkpoint_prefix eye_blink_eye_look_eye_shape_brow_cheek_nose_model
-
-# # Train all regions (4bs e 500ep)
-# python main.py --config configs.yaml \
-#     --mask_categories all \
-#     --checkpoint_dir checkpoints/all_500ep_4bs_no_overlap_hubert_encode
-
-# Train all regions (8bs e 1000ep, igual do combined)
-python main.py \
-    --config configs.yaml \
-    --resume all_model_epoch_199.pth \
-    --mask_categories all \
-    --num_epochs 1000 \
-    --checkpoint_dir checkpoints/all_1000ep_8bs_no_overlap_hubert_encode/ \
-    --checkpoint_prefix all_model
+python main.py --config configs.yaml --mask_categories all \
+    --audio_dir $BEAT2/wave16k --split_csv $BEAT2/train_test_split.csv --beat2_dir $BEAT2/smplxflame_30 \
+    --batch_size 8 --num_epochs 500 \
+    --checkpoint_dir checkpoints/all_500ep_8bs_no_overlap_hubert_encode

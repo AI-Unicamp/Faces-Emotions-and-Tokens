@@ -253,12 +253,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-'''
-
-python combine_regions_batch.py \
-    --dir1 ../results/test_set_results_cben_avhubert\
-    --dir2 ../results/test_set_results_mj_avhubert \
-    --output_dir ../results/test_set_results_combined_avhubert
-
-'''

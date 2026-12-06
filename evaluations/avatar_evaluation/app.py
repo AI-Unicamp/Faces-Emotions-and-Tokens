@@ -17,18 +17,18 @@ from glob import glob
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "avatar-eval-secret-key")
 
-# Por padrão, o modo teste é falso; será controlado pelo argumento CLI --teste [1]
+# Test mode is off by default; it is controlled by the --teste CLI argument
 app.config["TEST_MODE"] = False
 
 # ---------------------------------------------------------------------------
-# Configurações de Estímulos
+# Stimulus configuration
 # ---------------------------------------------------------------------------
 SYLLABLES_A = ["ABA", "AKA", "ACHA", "ADA", "AFA", "AGA", "AJA", "APA", "ASSA", "ATA", "AVA", "AZA"]
 SYLLABLES_I = ["IBI", "IKI", "ICHI", "IDI", "IFI", "IGUI", "IJI", "IPI", "ISSI", "ITI", "IVI", "IZI"]
 SYLLABLES_U = ["UBU", "UKU", "UCHU", "UDU", "UFU", "UGU", "UJU", "UPU", "USSU", "UTU", "UVU", "UZU"]
 ALL_SYLLABLES = SYLLABLES_A + SYLLABLES_I + SYLLABLES_U
 
-# Subgrupo reduzido de opções específicas para a Etapa 2 [1]
+# Reduced subset of options specific to Stage 2
 SYLLABLES_STAGE2 = ["ABA", "ACHA", "AGA", "ASSA", "AVA"]
 
 EMOTION_MAP_PT_TO_EN = {
@@ -46,7 +46,7 @@ ALL_SAMPLES = []
 def get_noise_rank(noise_str):
     n_str = noise_str.lower()
     if "clean" in n_str or "limpo" in n_str:
-        return 999  # Áudio totalmente limpo (mais fácil, joga por último)
+        return 999  # Fully clean audio (easiest, played last)
         
     match = re.search(r'(-?\d+)', n_str)
     if match:
@@ -72,7 +72,7 @@ def get_noise_description(noise_str):
 
 
 # ---------------------------------------------------------------------------
-# Descoberta de Arquivos (Suporta pares de Videos síncronos na Etapa 3)
+# File discovery (supports pairs of synchronized videos in Stage 3)
 # ---------------------------------------------------------------------------
 def discover_samples():
     os.makedirs(SAMPLES_DIR, exist_ok=True)
@@ -82,19 +82,19 @@ def discover_samples():
     for ext in extensions:
         media_files.extend(glob(os.path.join(SAMPLES_DIR, ext)))
 
-    # Agrupador auxiliar de pares para a Etapa 3 [1]
+    # Helper to group the Stage 3 pairs
     stage3_pairs = {}
 
     for filepath in sorted(media_files):
         base = os.path.splitext(os.path.basename(filepath))[0]
         parts = base.split("_")
         
-        # Ignora arquivos de exemplo e de aquecimento (Nao entram no teste pontuado)
+        # Skip example and warm-up files (not part of the scored test)
         if base.startswith("exemplo_") or base.startswith("aquecimento_"):
             continue
             
         if len(parts) < 2:
-            print(f"[WARN] Nome de arquivo '{base}' fora do padrão esperado. Ignorado.")
+            print(f"[WARN] File name '{base}' does not match the expected pattern. Skipped.")
             continue
         
         prefix = parts[0].lower()
@@ -126,14 +126,14 @@ def discover_samples():
                 "filename": os.path.basename(filepath)
             })
         elif prefix == "stage3":
-            # Padrão esperado para Etapa 3: stage3_<ID_OU_EMOÇÃO>_<dynamic|constant> [1]
+            # Expected pattern for Stage 3: stage3_<ID_OR_EMOTION>_<dynamic|constant>
             match = re.match(r'(?i)stage3_(.+?)_(dynamic|constant)$', base)
             if match:
                 key = match.group(1)
                 v_type = match.group(2).lower()
                 stage3_pairs.setdefault(key, {})[v_type] = os.path.basename(filepath)
 
-    # Consolida os pares válidos da Etapa 3 [1]
+    # Collect the valid Stage 3 pairs
     for key, files in stage3_pairs.items():
         if "dynamic" in files and "constant" in files:
             samples.append({
@@ -146,9 +146,9 @@ def discover_samples():
                 "filename_constant": files["constant"]
             })
         else:
-            print(f"[WARN] Par incompleto detectado para a Etapa 3 com a chave '{key}'. Ignorado.")
+            print(f"[WARN] Incomplete Stage 3 pair for key '{key}'. Skipped.")
             
-    print(f"[OK] Descobertos {len(samples)} arquivos/pares de mídia válidos para teste em samples/")
+    print(f"[OK] Found {len(samples)} valid media files/pairs in samples/")
     return samples
 
 
@@ -157,7 +157,7 @@ def build_experiment_order(samples):
     s2_items = [s for s in samples if s["stage"] == "stage2"]
     s3_items = [s for s in samples if s["stage"] == "stage3"]
 
-    # Ordenação Stage 1: Agrupa por Ruido (noisiest -> clean) e randomiza as sílabas dentro de cada faixa
+    # Stage 1 ordering: group by noise level (noisiest -> clean) and shuffle the syllables within each level
     s1_by_rank = {}
     for item in s1_items:
         rank = get_noise_rank(item["noise"])
@@ -168,7 +168,7 @@ def build_experiment_order(samples):
         random.shuffle(group) 
         stage1_ordered.extend(group)
 
-    # Ordenação Stage 2: Mesmo processo (noisiest -> clean) com randomização interna por participante
+    # Stage 2 ordering: same procedure (noisiest -> clean), shuffled per participant
     s2_by_rank = {}
     for item in s2_items:
         rank = get_noise_rank(item["noise"])
@@ -179,17 +179,17 @@ def build_experiment_order(samples):
         random.shuffle(group) 
         stage2_ordered.extend(group)
 
-    # Ordenação Stage 3: Totalmente aleatória [1]
+    # Stage 3 ordering: fully random
     random.shuffle(s3_items)
 
     # -----------------------------------------------------------------------
-    # REGRA DO MODO TESTE (CLI --teste) [1]
+    # TEST MODE RULE (CLI --teste)
     # -----------------------------------------------------------------------
     if app.config["TEST_MODE"]:
         stage1_ordered = stage1_ordered[:2]
         stage2_ordered = stage2_ordered[:2]
         s3_items = s3_items[:2]
-        print("[INFO] Modo teste ativo: as etapas foram limitadas a 2 tentativas para validação rápida.")
+        print("[INFO] Test mode on: each stage is limited to 2 trials for quick validation.")
 
     ordered_list = stage1_ordered + stage2_ordered + s3_items
     
@@ -198,7 +198,7 @@ def build_experiment_order(samples):
         idx = ALL_SAMPLES.index(item)
         global_indices.append(idx)
 
-    # Metadados estruturados
+    # Structured metadata
     stage_boundaries = []
     current_offset = 0
     
@@ -207,8 +207,8 @@ def build_experiment_order(samples):
             "stage_id": "stage1",
             "label": "Etapa 1: Teste de Inteligibilidade",
             "description": "",
-            # ---- Configuração do wizard de entrada da Etapa 1 ----
-            # Todo o texto visível ao participante mora aqui, para facilitar edição.
+            # ---- Stage 1 intro wizard configuration ----
+            # All participant-facing text lives here, to make editing easier (kept in Portuguese, as shown to participants).
             "wizard": {
                 "example_intro": {
                     "title": "Como funciona a tarefa",
@@ -326,13 +326,13 @@ def get_options_for_trial(sample):
             return SYLLABLES_U
         return SYLLABLES_A
     else:
-        # Respostas para o teste de preferência da Etapa 3 [1]
-        # "Nao sei" é uma abstenção, para quem Nao consegue decidir a preferência.
+        # Answer options for the Stage 3 preference test
+        # "Nao sei" ("I don't know") is an abstention, for participants who cannot decide.
         return ["Video da Esquerda", "Video da Direita", "Nao sei"]
 
 
 # ---------------------------------------------------------------------------
-# Gravação de Resultados
+# Result logging
 # ---------------------------------------------------------------------------
 def save_result(user_id, trial_data):
     os.makedirs(RESULTS_DIR, exist_ok=True)
@@ -371,7 +371,7 @@ def save_result(user_id, trial_data):
 
 
 # ---------------------------------------------------------------------------
-# Rotas Flask
+# Flask routes
 # ---------------------------------------------------------------------------
 @app.route("/")
 def index():
@@ -411,22 +411,22 @@ def api_trial_data():
     sample = ALL_SAMPLES[order[idx]]
     options_raw = get_options_for_trial(sample)
     
-    # Determina a legenda descritiva do nível de Ruido
+    # Descriptive label of the noise level
     noise_desc = ""
     if sample["stage"] in ["stage1", "stage2"]:
         noise_desc = get_noise_description(sample["noise"])
         
-    # Inicializa as respostas da API padrão
+    # Initialize the default API response
     video_url_left = ""
     video_url_right = ""
     video_url_single = ""
 
     if sample["stage"] == "stage3":
-        # RANDOMIZAÇÃO DOS LADOS (Esquerda / Direita) NA ETAPA 3 [1]
+        # LEFT / RIGHT SIDE RANDOMIZATION IN STAGE 3
         left_type = random.choice(["dynamic", "constant"])
         right_type = "constant" if left_type == "dynamic" else "dynamic"
         
-        # Salva o mapeamento temporário de lados na sessão do usuário [1]
+        # Store the temporary side mapping in the user session
         session["stage3_left"] = left_type
         session["stage3_right"] = right_type
         
@@ -452,8 +452,8 @@ def api_trial_data():
 
 @app.route("/api/practice_respond", methods=["POST"])
 def api_practice_respond():
-    # Loga respostas do aquecimento (Nao pontuadas). Marcadas com stage="warmup"
-    # para serem filtradas/excluídas na análise. Nao mexe no índice da sessão.
+    # Log warm-up answers (not scored). Marked with stage="warmup"
+    # so they can be filtered out in the analysis. Does not change the session index.
     data = request.json or {}
     user_id = session.get("user_id", "unknown")
 
@@ -495,14 +495,14 @@ def api_respond():
     if sample["stage"] in ["stage1", "stage2"]:
         correct = (response.upper() == sample["syllable"].upper())
     else:
-        # VALIDAÇÃO DO VENCEDOR NA ETAPA 3 [1]
+        # STAGE 3 WINNER VALIDATION
         left_type = session.get("stage3_left", "dynamic")
         right_type = session.get("stage3_right", "constant")
 
         if response == "Nao sei":
-            # Abstenção: Nao é preferência por dinâmico nem por constante.
-            # Fica como correct=False e é identificável pelo prefixo "Nao sei" na resposta;
-            # na análise, filtre essas linhas antes de calcular a preferência por dinâmico.
+            # Abstention: neither a preference for dynamic nor for constant.
+            # Stored as correct=False and identifiable by the "Nao sei" prefix in the answer;
+            # filter these rows out before computing the preference for dynamic.
             correct = False
             response_save_label = f"Nao sei (Esquerda={left_type} | Direita={right_type})"
         else:
@@ -512,7 +512,7 @@ def api_respond():
             elif response == "Video da Direita" and right_type == "dynamic":
                 chose_dynamic = True
 
-            correct = chose_dynamic # "correct" em stage3 significa que o usuário preferiu o modelo Dinâmico [1]
+            correct = chose_dynamic # in stage3, "correct" means the participant preferred the dynamic model
             response_save_label = f"{response} (Esquerda={left_type} | Direita={right_type})"
 
     trial_log = {
@@ -544,23 +544,23 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Avatar Facial Evaluation Platform")
     parser.add_argument("--port", type=int, default=5000, help="Flask server port")
-    parser.add_argument("--teste", action="store_true", help="Ativa o modo teste (reduz o número de tentativas por etapa para facilitar validações rápida)")
+    parser.add_argument("--teste", action="store_true", help="Enable test mode (fewer trials per stage, for quick validation)")
     args = parser.parse_args()
 
-    # Define o estado global do modo teste a partir do CLI argument
+    # Set the global test-mode flag from the CLI argument
     app.config["TEST_MODE"] = args.teste
 
     ALL_SAMPLES = discover_samples()
-    # Geração automática de mockups caso a pasta esteja vazia
+    # Generate mock samples automatically if the folder is empty
     if not ALL_SAMPLES:
         os.makedirs(SAMPLES_DIR, exist_ok=True)
         dummies = [
-            # Exemplos e aquecimento (contexto I, held-out, fora do teste pontuado)
+            # Examples and warm-up (context I, held-out, outside the scored test)
             "exemplo_stage1_ibi_limpo.mp4", "exemplo_stage1_ibi_ruido.mp4",
             "aquecimento_ichi_limpo.mp4", "aquecimento_ichi_medio.mp4", "aquecimento_ichi_pesado.mp4",
             "exemplo_stage2.mp4",
             "exemplo_stage3_dynamic.mp4", "exemplo_stage3_constant.mp4",
-            # Teste pontuado: somente contexto A
+            # Scored test: context A only
             "stage1_ABA_noise_-30dB.mp4", "stage1_ABA_noise_-13dB.mp4",
             "stage1_ABA_noise_-6dB.mp4", "stage1_ABA_clean.mp4",
             "stage1_AKA_noise_-30dB.mp4", "stage1_AKA_clean.mp4",
@@ -574,5 +574,5 @@ if __name__ == "__main__":
                 f.write(b"")
         ALL_SAMPLES = discover_samples()
 
-    print(f"\n[OK] Servidor rodando. Abra http://localhost:5000 no seu navegador.\n")
+    print(f"\n[OK] Server running. Open http://localhost:5000 in your browser.\n")
     app.run(host="0.0.0.0", port=args.port, debug=False)

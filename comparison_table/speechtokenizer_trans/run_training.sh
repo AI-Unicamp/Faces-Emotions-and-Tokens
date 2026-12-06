@@ -1,36 +1,39 @@
 #!/bin/bash
-#SBATCH --job-name=avhubert_distil_mj
-#SBATCH --output=/home/pedro.correa/slurm/avhubert_distil_mj_%j.out
-#SBATCH --error=/home/pedro.correa/slurm/avhubert_distil_mj__%j.err
+#SBATCH --job-name=speechtokenizer_trans_training
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
 #SBATCH --ntasks=1
 #SBATCH --time=23:00:00
 #SBATCH --mem=24G
 #SBATCH --gres=gpu:1
 #SBATCH --partition=l40s
 #SBATCH --cpus-per-task=20
+#
+# SLURM resources (partition, time, memory) reflect the cluster used in the
+# dissertation; adapt them to your own cluster.
+#
+# Submit from this folder:  mkdir -p logs && sbatch run_training.sh
+# or run it directly:       bash run_training.sh
 
-source ~/miniconda3/bin/activate
+set -e
+eval "$(conda shell.bash hook)"
 conda activate speechtokenizer
+cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}"
 
-cd /home/pedro.correa/GIPSA_internship/SpeechTokenizer/modular
+# Data locations (see the README, section "Data")
+DATA=${DATA:-../data}
+BEAT2=${BEAT2:-$DATA/BEAT2/beat_english_v2.0.0}
 
-# Train mouth/jaw model
-python main.py --config configs.yaml \
-    --mask_categories jaw mouth \
-    --checkpoint_dir checkpoints/mj_32bs_avhubert \
-    --num_epochs 1000 \
-    --train_tokens ../speechtokenizer_tokens/avhubert_768D_proj_RVQ8/train_utt2speech_token.pt \
-    --val_tokens ../speechtokenizer_tokens/avhubert_768D_proj_RVQ8/val_utt2speech_token.pt \
-    --batch_size 32 \
-    --log_dir 'logs_speechtokenizer/mj_32bs_avhubert'
-        
+MJ="jaw mouth"
+CBEN="eye_blink eye_look eye_shape brow cheek nose"
+TOKENS=$DATA/beat2/speechtokenizer_tokens
 
-# # Train /cheek/brow/eyes/nose
-# python main.py --config configs.yaml \
-#     --mask_categories eye_blink eye_look eye_shape brow cheek nose \
-#     --checkpoint_dir checkpoints/cben_32bs_avhubert \
-#     --num_epochs 1000 \
-#     --train_tokens ../speechtokenizer_tokens/avhubert_768D_proj_RVQ8/train_utt2speech_token.pt \
-#     --val_tokens ../speechtokenizer_tokens/avhubert_768D_proj_RVQ8/val_utt2speech_token.pt \
-#     --batch_size 32 \
-#     --log_dir 'logs_speechtokenizer/cben_32bs_avhubert'
+python main.py --config configs.yaml --mask_categories $MJ \
+    --train_tokens $TOKENS/train_utt2speech_token.pt --val_tokens $TOKENS/val_utt2speech_token.pt \
+    --beat2_dir $BEAT2/smplxflame_30 --batch_size 32 --num_epochs 1000 \
+    --checkpoint_dir checkpoints/mj_32bs --log_dir logs_speechtokenizer/mj_32bs
+
+python main.py --config configs.yaml --mask_categories $CBEN \
+    --train_tokens $TOKENS/train_utt2speech_token.pt --val_tokens $TOKENS/val_utt2speech_token.pt \
+    --beat2_dir $BEAT2/smplxflame_30 --batch_size 32 --num_epochs 1000 \
+    --checkpoint_dir checkpoints/cben_32bs --log_dir logs_speechtokenizer/cben_32bs

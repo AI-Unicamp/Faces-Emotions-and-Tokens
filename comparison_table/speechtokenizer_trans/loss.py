@@ -40,14 +40,14 @@ class BlendshapeLoss(nn.Module):
         """
         Compute loss with velocity and smoothness terms
         
-        IMPORTANTE: Não aplicamos mask aqui porque target já tem zeros nos
-        blendshapes não-ativos, então a loss vai penalizar automaticamente
-        se o modelo prever não-zero para eles.
+        IMPORTANT: no mask is applied here because the target already has zeros
+        for the inactive blendshapes, so the loss automatically penalizes the
+        model if it predicts non-zero values for them.
         """
-        # Main reconstruction loss - PENALIZA TUDO
+        # Main reconstruction loss - penalizes all blendshapes
         loss = self.loss_fn(pred, target)  # (batch, seq_len, 51)
         
-        # Apply frame length mask (ignora padding)
+        # Apply frame length mask (ignores padding)
         if frame_lengths is not None:
             batch_size, seq_len, _ = loss.shape
             mask = torch.arange(seq_len, device=loss.device)[None, :] < frame_lengths[:, None]

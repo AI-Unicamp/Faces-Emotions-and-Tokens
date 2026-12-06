@@ -367,9 +367,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-python inference.py --audio chunk_0_audio.wav --epoch 5
-
-'''

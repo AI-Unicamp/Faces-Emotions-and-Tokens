@@ -199,12 +199,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     run_inference(args)
-
-
-'''
-python inference_pre_extracted.py \
-    --token_path ../speechtokenizer_tokens/frozen/test_utt2speech_token.pt \
-    --utt_id 1_wayne_0_1_1_chunk_0 \
-    --checkpoint checkpoints/mj_32bs_frozen/jaw_mouth_model_epoch_999.pth \
-    --output ../results/sanity_sync_test.npz
-'''

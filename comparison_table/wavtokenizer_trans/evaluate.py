@@ -7,10 +7,6 @@ import sys
 from scipy.fft import rfft, rfftfreq
 import torch
 
-# # Import utilities for FLAME to ARKit conversion
-# sys.path.append('../')
-# from utils import flame_to_arkit_blendshapes
-
 
 # =============================================================================
 # SMOOTHNESS METRICS
@@ -439,8 +435,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-python evaluate4.py --pred_path ../modular/results/test_set_results
-'''

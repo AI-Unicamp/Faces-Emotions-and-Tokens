@@ -202,14 +202,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-'''
-
-python add_emotion_inteli_v2.py \
-    --in_dir  new_approach/results/A_A_samples_to_emote \
-    --out_dir new_approach/results/A_A_emotions \
-    --emotion_vectors data/emotion_vectors.json \
-    --emotions happy sad angry \
-    --transition_frames 0
-    
-'''

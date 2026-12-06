@@ -206,9 +206,6 @@ if __name__ == "__main__":
 
 
 #!/usr/bin/env python3
-"""
-Test trained model on custom audio with auto-detected config
-"""
 import argparse
 import os
 import torch

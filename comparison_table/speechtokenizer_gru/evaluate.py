@@ -432,12 +432,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-
-python evaluate4.py \
-    --pred_path ../results/test_set_results_100ep_GRU_frozen_combined \
-    --pred_ext .npy
-
-'''

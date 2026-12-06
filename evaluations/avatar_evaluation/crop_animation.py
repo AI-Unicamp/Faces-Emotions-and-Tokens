@@ -9,10 +9,10 @@ Set --lead_ms 0 --tail_ms 0 for the bare slice.
 
 Run:
     # bare slice
-    python get_slice.py --animation results/I_I_full.npz --start 1.20 --end 1.95 --out results/IZI.npz
+    python crop_animation.py --animation results/I_I_full.npz --start 1.20 --end 1.95 --out results/IZI.npz
 
     # with rest padding
-    python get_slice.py --animation results/I_I_full.npz --start 1.20 --end 1.95 --out results/IZI.npz \
+    python crop_animation.py --animation results/I_I_full.npz --start 1.20 --end 1.95 --out results/IZI.npz \
         --lead_ms 500 --tail_ms 500 --ease_ms 120
 """
 import argparse
@@ -86,10 +86,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-'''
-
-python get_slice.py --animation data/all_A_A_sanity.npz --start 0.330 --end 1.011 --out ./results/i_said.npz \
-    --lead_ms 500 --tail_ms 300 --ease_ms 120 
-'''

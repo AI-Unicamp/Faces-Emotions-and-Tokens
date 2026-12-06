@@ -665,33 +665,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-'''
-python evaluate4_fine_v3.py \
-    --models \
-        "hubert_gru::../FaceDiffuser/result_BEAT2::.npy" \
-        "hubert_trans::../cosyvoice2_decode_v3/modular_hubert/results/test_predictions_combined_500ep::.npz" \
-        "speechtokenizer_trans::../speechtokenizer_decode/results/test_set_results_combined_frozen::.npz" \
-        "speechtokenizer_gru::../FaceDiffuser/speechtokenizer_adaptation/results/test_set_results_100ep_GRU_frozen_combined::.npy" \
-        "wavtokenizer_gru::../FaceDiffuser/wavtokenizer_adaptation/results/test_set_results_100ep_GRU_WAV_combined::.npy" \
-        "wavtokenizer_trans::../wavtokenizer_decode/modular/results/test_set_results_combined::.npz" \
-        "cosyvoice2_trans::../cosyvoice2_decode_v3/modular/results/combined_test_set_1000ep::.npz" \
-        "cosyvoice2_gru::../FaceDiffuser/cosyvoice_adaptation/results/test_set_results_100ep_GRU_CV2_combined::.npy" \
-    --output_csv ./results_final_v2.csv
-'''
-
-'''
-
-python evaluate4_fine_v3.py \
-    --models \
-        "cosyvoice2_trans_combined::../cosyvoice2_decode_v3/modular/results/combined_test_set_1000ep::.npz" \
-        "cosyvoice2_trans_all_32bs::../cosyvoice2_decode_v3/modular/results/all_test_set_32bs_1000ep::.npz" \
-        "cosyvoice2_gru_combined::../FaceDiffuser/cosyvoice_adaptation/results/test_set_results_100ep_GRU_CV2_combined::.npy" \
-        "cosyvoice2_gru_all::../FaceDiffuser/cosyvoice_adaptation/results/test_set_results_100ep_GRU_CV2_all::.npy" \
-        "hubert_trans_combined::../cosyvoice2_decode_v3/modular_hubert/results/test_predictions_combined_500ep::.npz" \
-        "hubert_trans_all::../cosyvoice2_decode_v3/modular_hubert/results/test_predictions_all_500ep_8bs::.npz" \
-        "hubert_gru_combined::../FaceDiffuser/result_BEAT2_region_specific/combined::.npy" \
-        "hubert_gru_all::../FaceDiffuser/result_BEAT2::.npy" \
-    --output_csv ./results_combined_vs_all_v3.csv
-    
-'''

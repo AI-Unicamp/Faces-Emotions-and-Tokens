@@ -369,17 +369,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-'''
-
-python inference_batch.py \
-    --tokens ../data/beat2/train_split_tokens/splits/utt2speech_token_test.pt \
-    --output_dir results/test_set_results_100ep_GRU_CV2 \
-    --epoch 100
-
-python inference_batch.py \
-    --tokens wavtokenizer_tokens/test_utt2speech_token.pt \
-    --output_dir results/test_set_results_100ep_GRU_WAV \
-    --epoch 100
-
-'''

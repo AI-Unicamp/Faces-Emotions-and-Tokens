@@ -366,17 +366,6 @@ def create_trainer(config):
         pin_memory=True
     )
     
-    # # Create model
-    # model = BlendshapeEncoderDecoder(
-    #     vocab_size=config.get('vocab_size', 6561),
-    #     d_model=config.get('d_model', 512),
-    #     nhead=config.get('nhead', 8),
-    #     num_encoder_layers=config.get('num_encoder_layers', 6),
-    #     num_decoder_layers=config.get('num_decoder_layers', 6),
-    #     dim_feedforward=config.get('dim_feedforward', 2048),
-    #     dropout=config.get('dropout', 0.1),
-    #     max_target_len=config.get('max_target_len', 2000)
-    # )
 
     # # Create model
     model = BlendshapeDecoder(
@@ -472,8 +461,8 @@ def create_trainer(config):
         )
         resumed = trainer.load_checkpoint(filename=resume_filename)
         if resumed:
-            print(f"Retomando treinamento a partir da época {trainer.epoch}")
+            print(f"Resuming training from epoch {trainer.epoch}")
         else:
-            print("Nenhum checkpoint encontrado, iniciando do zero")
+            print("No checkpoint found, starting from scratch")
     
     return trainer

@@ -1,12 +1,29 @@
-import pandas as pd
-from scipy import stats
+"""
+Paired t-tests between all pairs of models for each objective metric.
+
+Reads the per-chunk CSV produced by evaluate_fine.py, aggregates the metrics per
+full test sequence (weighted by number of frames) and prints the model pairs
+whose difference is NOT statistically significant (p >= 0.05).
+
+Usage:
+    python statistics.py --results_csv results.csv
+"""
+import argparse
 import itertools
 import re
 
-# 1. Carregar os dados
-df = pd.read_csv("results_final_v2.csv")
+import pandas as pd
+from scipy import stats
 
-# Função para padronizar os IDs de todos os modelos
+parser = argparse.ArgumentParser(description="Paired t-tests between models")
+parser.add_argument("--results_csv", type=str, default="results_final_v2.csv",
+                    help="Per-chunk results CSV produced by evaluate_fine.py")
+args = parser.parse_args()
+
+# 1. Load the data
+df = pd.read_csv(args.results_csv)
+
+# Normalize sample IDs across all models
 def normalize_sample_id(s):
     s = re.sub(r"^test_", "", str(s))
     s = re.sub(r"_chunk_\d+$", "", s)
@@ -17,11 +34,11 @@ def normalize_sample_id(s):
 
 df["base_sample_id"] = df["sample_id"].apply(normalize_sample_id)
 
-# Métricas analisadas
+# Metrics analysed
 metrics = ["lve", "fdd", "jitter_ratio", "mve", "mav_ratio", "hf_ratio", "tc_ratio"]
 metrics = [m for m in metrics if m in df.columns]
 
-# 2. Agregar métricas por sequência completa (ponderado por frames)
+# 2. Aggregate metrics per full sequence (weighted by number of frames)
 def weighted_avg(group):
     weights = group["num_frames"]
     total_w = weights.sum()
@@ -38,11 +55,11 @@ df_agg = (
 
 models = sorted(df_agg["model_name"].unique())
 
-# Lista para armazenar pares não significantes
+# Stores the non-significant pairs
 non_significant_results = []
 all_results = []
 
-# 3. Execução dos Testes Pareados
+# 3. Paired tests
 for m in metrics:
     for m1, m2 in itertools.combinations(models, 2):
         df_m1 = df_agg[df_agg["model_name"] == m1].set_index("base_sample_id")[m]
@@ -56,35 +73,35 @@ for m in metrics:
             t_stat, p_val = stats.ttest_rel(paired[m1], paired[m2])
             
             record = {
-                "Métrica": m.upper(),
-                "Modelo 1": m1,
-                "Modelo 2": m2,
-                "N_Pares": n_pairs,
+                "Metric": m.upper(),
+                "Model 1": m1,
+                "Model 2": m2,
+                "N_pairs": n_pairs,
                 "Diff (M1 - M2)": round(diff, 4),
-                "p-valor": p_val,
-                "Significante": p_val < 0.05
+                "p-value": p_val,
+                "Significant": p_val < 0.05
             }
             all_results.append(record)
             
             if p_val >= 0.05:
                 non_significant_results.append(record)
 
-# 4. Exibição do Resumo dos Pares NÃO Significantes
+# 4. Summary of the NON-significant pairs
 print("\n" + "=" * 80)
-print("📌 RESUMO: PARES ESTATISTICAMENTE NÃO SIGNIFICANTES (p >= 0.05)")
-print("   (Não há evidência estatística de diferença de desempenho entre esses pares)")
+print("📌 SUMMARY: STATISTICALLY NON-SIGNIFICANT PAIRS (p >= 0.05)")
+print("   (No statistical evidence of a performance difference between these pairs)")
 print("=" * 80)
 
 if non_significant_results:
     df_non_sig = pd.DataFrame(non_significant_results)
     
-    # Formatação do p-valor para exibição limpa
-    df_non_sig["p-valor"] = df_non_sig["p-valor"].apply(lambda p: f"{p:.4f}" if p >= 0.0001 else f"{p:.4e}")
+    # Format the p-value for display
+    df_non_sig["p-value"] = df_non_sig["p-value"].apply(lambda p: f"{p:.4f}" if p >= 0.0001 else f"{p:.4e}")
     
-    # Remove a coluna booleana e exibe
-    df_non_sig = df_non_sig.drop(columns=["Significante"])
+    # Drop the boolean column and print
+    df_non_sig = df_non_sig.drop(columns=["Significant"])
     print(df_non_sig.to_string(index=False))
 else:
-    print("Nenhum par não significante encontrado. Todas as comparações foram estatisticamente significantes (p < 0.05).")
+    print("No non-significant pair found. All comparisons were statistically significant (p < 0.05).")
 
 print("=" * 80)

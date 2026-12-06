@@ -384,13 +384,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     run_batch_inference(args)
-
-
-'''
-
-python inference_batch.py \
-    --checkpoint checkpoints/cben_wavtokenizer_1000ep/eye_blink_eye_look_eye_shape_brow_cheek_nose_model_epoch_999.pth \
-    --tokens ../data/wavtokenizer_tokens/test_utt2speech_token.pt \
-    --output_dir results/test_set_results_cben
-
-'''

@@ -67,23 +67,6 @@ def convert_float32_to_pcm16(path):
     print(f"Converted: {out_path} ({sample_rate}Hz, {n_channels}ch, s16)")
     return out_path
 
-'''def play_audio_segment(path, start_sec=0.0, duration_sec=None):
-    from pydub import AudioSegment
-
-    audio = AudioSegment.from_wav(path)
-    start_ms = int(start_sec * 1000)
-    if duration_sec is not None:
-        end_ms = start_ms + int(duration_sec * 1000)
-        audio = audio[start_ms:end_ms]
-    else:
-        audio = audio[start_ms:]
-
-    # Export trimmed audio to a temp file, then play with winsound
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    tmp.close()
-    audio.export(tmp.name, format="wav")
-    winsound.PlaySound(tmp.name, winsound.SND_FILENAME)
-    os.unlink(tmp.name)'''
 
 def play_audio_segment(path, start_sec=0.0, duration_sec=None):
     import wave

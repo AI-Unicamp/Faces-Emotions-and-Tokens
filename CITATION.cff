@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the dissertation below."
+title: "Faces, Emotions and Tokens"
+type: software
+authors:
+  - given-names: Pedro Rodrigues
+    family-names: Corrêa
+license: MIT
+repository-code: "https://github.com/AI-Unicamp/Faces-Emotions-and-Tokens"
+keywords:
+  - speech-driven facial animation
+  - discrete speech tokens
+  - ARKit blendshapes
+  - emotional facial animation
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's dissertation"
+  title: "Token-Based Speech-Driven 3D Expressive Facial Animation"
+  authors:
+    - given-names: Pedro Rodrigues
+      family-names: Corrêa
+  year: 2026
+  institution:
+    name: "Universidade Estadual de Campinas (UNICAMP), Faculdade de Engenharia Elétrica e de Computação"
+    city: Campinas
+    country: BR

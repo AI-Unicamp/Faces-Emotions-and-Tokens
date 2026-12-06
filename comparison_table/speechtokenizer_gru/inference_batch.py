@@ -258,18 +258,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-'''
-python inference_batch.py \
-    --save_path save/frozen/mj_100ep_GRU \
-    --tokens speechtokenizer_tokens/frozen/test_utt2speech_token.pt \
-    --output_dir results/test_set_results_100ep_GRU_frozen_mj \
-    --epoch 100
-
-python inference_batch.py \
-    --save_path save/frozen/cben_100ep_GRU \
-    --tokens speechtokenizer_tokens/frozen/test_utt2speech_token.pt \
-    --output_dir results/test_set_results_100ep_GRU_frozen_cben \
-    --epoch 100
-'''

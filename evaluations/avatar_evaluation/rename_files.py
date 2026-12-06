@@ -4,15 +4,15 @@ import re
 import shutil
 from glob import glob
 
-# --- CONFIGURAÇÃO ---
-# Pasta onde seus arquivos originais estão atualmente localizados
+# --- CONFIGURATION ---
+# Folder containing the original video files
 INPUT_DIR = "videos_originais" 
 
-# Pasta de destino estruturada (deve ser a mesma definida no seu app.py)
+# Structured destination folder (must match the one used by app.py)
 OUTPUT_DIR = "samples"
 
-# Mantenha True para apenas testar e visualizar as mudanças no terminal.
-# Mude para False quando estiver pronto para renomear e mover os arquivos reais.
+# Set to True to only preview the changes in the terminal.
+# Set to False to actually copy and rename the files.
 DRY_RUN = False
 # --------------------
 
@@ -36,31 +36,31 @@ EMOTION_NORM_MAP = {
 def parse_and_rename(filename):
     base, ext = os.path.splitext(filename)
     
-    # Remove o sufixo redundante "_video" se existir
+    # Remove the redundant "_video" suffix if present
     cleaned_base = re.sub(r'_video$', '', base, flags=re.IGNORECASE)
     cleaned_base = re.sub(r'_video_', '_', cleaned_base, flags=re.IGNORECASE)
     
     # -----------------------------------------------------------------------
-    # REGRA PRIORITÁRIA PARA ETAPA 3 (Detecção de dynamic / constant) [1]
-    # Se o arquivo contiver "dynamic" ou "constant", ele pertence à Etapa 3 [1].
-    # Exemplo: id01_p01_e02_f29_constant_100_680.mp4 -> stage3_id01_p01_e02_f29_constant.mp4
+    # PRIORITY RULE FOR STAGE 3 (dynamic / constant detection)
+    # If the file name contains "dynamic" or "constant", it belongs to Stage 3.
+    # Example: id01_p01_e02_f29_constant_100_680.mp4 -> stage3_id01_p01_e02_f29_constant.mp4
     # -----------------------------------------------------------------------
     match_s3 = re.search(r"(?i)(.+?)_(dynamic|constant)", cleaned_base)
     if match_s3:
-        s3_id = match_s3.group(1)            # Extrai o identificador (ex: id01_p01_e02_f29) [1]
-        s3_type = match_s3.group(2).lower()  # Extrai se é dynamic ou constant [1]
+        s3_id = match_s3.group(1)            # Extract the identifier (e.g. id01_p01_e02_f29)
+        s3_type = match_s3.group(2).lower()  # Extract whether it is dynamic or constant
         new_name = f"stage3_{s3_id}_{s3_type}{ext}"
-        return "Etapa 3", new_name
+        return "Stage 3", new_name
 
-    # 1. Identificar Sílaba (Para as etapas 1 e 2)
+    # 1. Identify the syllable (stages 1 and 2)
     found_syllable = None
     for syl in SYLLABLES:
-        # Busca a sílaba exata separada por underlines
+        # Look for the exact syllable delimited by underscores
         if f"_{syl}_" in f"_{cleaned_base}_".upper():
             found_syllable = syl
             break
 
-    # 2. Identificar Emoção
+    # 2. Identify the emotion
     found_emotion = None
     for emo in EMOTIONS:
         if emo in cleaned_base.lower():
@@ -69,7 +69,7 @@ def parse_and_rename(filename):
             
     norm_emotion = EMOTION_NORM_MAP.get(found_emotion) if found_emotion else None
 
-    # 3. Limpar string para extrair nível de ruído
+    # 3. Clean the string to extract the noise level
     noise_part = cleaned_base
     if found_syllable:
         noise_part = re.sub(rf"(?i){found_syllable}", "", noise_part)
@@ -82,30 +82,30 @@ def parse_and_rename(filename):
     if not noise_part or "clean" in noise_part.lower():
         noise_part = "clean"
 
-    # 4. Classificar e gerar novo nome
+    # 4. Classify and build the new name
     if found_syllable and not norm_emotion:
-        # Etapa 1
+        # Stage 1
         new_name = f"stage1_{found_syllable}_{noise_part}{ext}"
-        return "Etapa 1", new_name
+        return "Stage 1", new_name
         
     elif found_syllable and norm_emotion:
-        # Etapa 2
+        # Stage 2
         new_name = f"stage2_{found_syllable}_{norm_emotion}_{noise_part}{ext}"
-        return "Etapa 2", new_name
+        return "Stage 2", new_name
         
     elif norm_emotion and not found_syllable:
-        # Etapa 3 Legada (Caso use arquivos legados apenas com emoções simples)
+        # Legacy Stage 3 (legacy files named only with an emotion)
         digits = re.findall(r'\d+', cleaned_base)
         index = digits[0] if digits else "1"
         new_name = f"stage3_{norm_emotion}_{index}{ext}"
-        return "Etapa 3 (Legado)", new_name
+        return "Stage 3 (legacy)", new_name
         
     return None, None
 
 def main():
     if not os.path.exists(INPUT_DIR):
-        print(f"[ERRO] A pasta de entrada '{INPUT_DIR}' não existe.")
-        print("Crie-a e coloque seus vídeos originais dentro dela.")
+        print(f"[ERROR] Input folder '{INPUT_DIR}' does not exist.")
+        print("Create it and put the original videos inside it.")
         return
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -116,13 +116,13 @@ def main():
         files.extend(glob(os.path.join(INPUT_DIR, ext)))
         
     if not files:
-        print(f"Nenhum arquivo de vídeo encontrado na pasta '{INPUT_DIR}'.")
+        print(f"No video file found in '{INPUT_DIR}'.")
         return
 
-    print(f"Iniciando varredura em: '{INPUT_DIR}'")
+    print(f"Scanning: '{INPUT_DIR}'")
     if DRY_RUN:
-        print("=== MODO DE TESTE (DRY RUN) ATIVADO ===")
-        print("Nenhum arquivo será modificado na prática ainda.\n")
+        print("=== DRY RUN MODE ===")
+        print("No file will be modified.\n")
 
     success_count = 0
     for filepath in sorted(files):
@@ -132,19 +132,19 @@ def main():
         if new_name:
             success_count += 1
             print(f"Original: {filename}")
-            print(f"  -> Destino ({stage_detected}): {new_name}")
+            print(f"  -> Destination ({stage_detected}): {new_name}")
             
             if not DRY_RUN:
                 dest_path = os.path.join(OUTPUT_DIR, new_name)
-                # Copia em vez de mover para manter seus arquivos originais protegidos
+                # Copy instead of move, to keep the original files untouched
                 shutil.copy2(filepath, dest_path)
         else:
-            print(f"[X] Ignorado (padrão não reconhecido): {filename}")
+            print(f"[X] Skipped (unrecognized pattern): {filename}")
             
     print("\n------------------------------------------------")
-    print(f"Varredura concluída. Arquivos válidos identificados: {success_count}/{len(files)}")
+    print(f"Scan finished. Valid files found: {success_count}/{len(files)}")
     if DRY_RUN:
-        print("\nPara executar as alterações reais, abra o script e mude 'DRY_RUN = True' para 'DRY_RUN = False'.")
+        print("\nTo apply the changes, set DRY_RUN = False in this script.")
 
 if __name__ == "__main__":
     main()
