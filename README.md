@@ -1,7 +1,7 @@
 # Faces, Emotions and Tokens
 
 Code accompanying the master's dissertation **"Token-Based Speech-Driven 3D Expressive Facial Animation"**
-(Pedro Rodrigues Corrêa, Universidade Estadual de Campinas, 2026).
+(Pedro Rodrigues Corrêa, Paula Dornhofer Paro Costa, Universidade Estadual de Campinas, 2026).
 
 <!-- TODO: add the link to the dissertation in the UNICAMP repository once it is published. -->
 
@@ -252,7 +252,7 @@ reference from `CITATION.cff`):
 
 ```bibtex
 @mastersthesis{correa2026tokens,
-  author = {Corr{\^e}a, Pedro Rodrigues},
+  author = {Corr{\^e}a, Pedro Rodrigues and Costa, Paula Dornhofer Paro},
   title  = {Token-Based Speech-Driven 3D Expressive Facial Animation},
   school = {Universidade Estadual de Campinas},
   year   = {2026}
